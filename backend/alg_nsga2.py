@@ -157,12 +157,12 @@ def generar_graficas_y_subir(final_population, blob_service_client, container_na
     # Gráfica 1: Progreso de la optimización (mejor, peor, promedio)
     plt.figure()
     x_generacion = np.linspace(0, 100, 100)
-    plt.plot(x_generacion, y_mejor, label='Mejor')
-    plt.plot(x_generacion, y_peor, label='Peor')
-    plt.plot(x_generacion, y_promedio, label='Promedio')
-    plt.title('NSGA-II con la optimización de rutas')
-    plt.xlabel('Generación')
-    plt.ylabel('Aptitud')
+    plt.plot(x_generacion, y_mejor, label='Best')
+    plt.plot(x_generacion, y_peor, label='Worst')
+    plt.plot(x_generacion, y_promedio, label='Average')
+    plt.title('NSGA-II route optimization')
+    plt.xlabel('Generation')
+    plt.ylabel('Fitness')
     plt.legend(loc='upper right')
     plt.xlim(1,100)
     buffer1 = io.BytesIO()
@@ -179,9 +179,9 @@ def generar_graficas_y_subir(final_population, blob_service_client, container_na
     plt.figure()
     for x, y in zip(cargas_soluciones, trayectos_soluciones):
         plt.scatter(x, y, color='blue', marker='o')
-    plt.title('Evaluación de la carga y distancia de las soluciones')
-    plt.xlabel('Carga')
-    plt.ylabel('Distancia')
+    plt.title('Load and distance of the solutions')
+    plt.xlabel('Load')
+    plt.ylabel('Distance')
     buffer2 = io.BytesIO()
     plt.savefig(buffer2, format='png')
     plt.close()
@@ -576,7 +576,7 @@ def seleccion_por_torneo(poblacion, capacidad):
         if individuo not in seleccionados:                    
             seleccionados.append(individuo)
         k += 1
-    seleccionados = sorted(seleccionados, key=lambda individuo: evaluar_individuo(individuo, capacidad).evaluacion)    
+    seleccionados = sorted(seleccionados, key=lambda individuo: individuo.evaluacion)  # ya evaluados
     # Obtenemos al mejor de los seleccionados
     mejor_de_seleccionados_1 = seleccionados[0]
 
@@ -588,7 +588,7 @@ def seleccion_por_torneo(poblacion, capacidad):
         if individuo not in seleccionados:                    
             seleccionados.append(individuo)
         k += 1
-    seleccionados = sorted(seleccionados, key=lambda individuo: evaluar_individuo(individuo, capacidad).evaluacion)    
+    seleccionados = sorted(seleccionados, key=lambda individuo: individuo.evaluacion)  # ya evaluados
     # Obtenemos al mejor de los seleccionados
     mejor_de_seleccionados_2 = seleccionados[0]
     
@@ -860,7 +860,7 @@ def ordenamiento_por_distancia_de_aglomeracion(poblacion, rangos, capacidad):
             indice += 1
 
         # Se ordena el rango de acuerdo a la evaluacion de cada individuo
-        rango_de_poblacion = sorted(rango_de_poblacion, key=lambda individuo: evaluar_individuo(individuo, capacidad).evaluacion)    
+        rango_de_poblacion = sorted(rango_de_poblacion, key=lambda individuo: individuo.evaluacion)  # ya evaluados
 
         # Se calcula la distancia de aglomeracion de cada individuo del rango
         rango_de_poblacion[0] = rango_de_poblacion[0]._replace(distancia=math.inf)        
@@ -946,9 +946,10 @@ def alg_NSGA2(num_nodos, num_camiones, coordenadas, horario, capacidad, matriz_d
         print(f'Generación = {gen+1}')
         # Se agregan individuos a la poblacion
         iter = 0
+        # Se evalúa una vez por generación; los hijos se evalúan al nacer (antes se reevaluaba
+        # a toda la población en cada una de las 50 iteraciones, con el mismo resultado).
+        evaluar_poblacion(poblacion, int(capacidad))
         while iter < 50:
-            # Evaluacion de la poblacion
-            evaluar_poblacion(poblacion, int(capacidad))            
             # Seleccion por torneo de padres    
             padre1, padre2 = seleccion_por_torneo(poblacion, int(capacidad))
             # Cruza de permutaciones
@@ -956,9 +957,9 @@ def alg_NSGA2(num_nodos, num_camiones, coordenadas, horario, capacidad, matriz_d
             # Mutacion de los hijos
             hijo1 = mutacion(hijo1.solucion, random.uniform(0.01, 0.1))
             hijo2 = mutacion(hijo2.solucion, random.uniform(0.01, 0.1))
-            # Se agregan los hijos a la poblacion
-            poblacion.append(hijo1)
-            poblacion.append(hijo2)
+            # Se agregan los hijos (ya evaluados) a la poblacion
+            poblacion.append(evaluar_individuo(hijo1, int(capacidad)))
+            poblacion.append(evaluar_individuo(hijo2, int(capacidad)))
             iter += 1  
         tamanio_poblacion = len(poblacion)
 

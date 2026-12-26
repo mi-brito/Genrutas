@@ -94,7 +94,7 @@ const App: React.FC = () => {
 
   const handleOptimize = async () => {
     if (nodes.length < 2) {
-      alert("Por favor, añada al menos una base y un punto de concentración.");
+      alert("Please add at least one base and one passenger pickup point.");
       return;
     }
     setPhase('loading');
@@ -119,8 +119,8 @@ const App: React.FC = () => {
       }
       setPhase('results');
     } catch (error) {
-      console.error("La optimización falló inesperadamente:", error);
-      alert("Ocurrió un error inesperado durante la optimización.");
+      console.error("Optimization failed unexpectedly:", error);
+      alert("An unexpected error occurred during optimization.");
       setPhase('setup');
     }
   };
@@ -144,7 +144,7 @@ const App: React.FC = () => {
     const link = document.createElement('a');
     link.href = url;
     const timestamp = new Date().toISOString().replace(/:/g, '-').slice(0, 19);
-    link.download = `optirutas-escenario-${timestamp}.json`;
+    link.download = `genrutas-scenario-${timestamp}.json`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -180,11 +180,11 @@ const App: React.FC = () => {
             setSelectedSolution(null);
             setInfoMessage(null);
         } else {
-            alert("Archivo de escenario inválido. Por favor, seleccione un archivo JSON válido de OptiRutas-IA.");
+            alert("Invalid scenario file. Please select a valid GenRutas JSON file.");
         }
       } catch (error) {
-        console.error("Falló al parsear el archivo de escenario:", error);
-        alert("No se pudo leer el archivo de escenario. Podría estar corrupto o en el formato incorrecto.");
+        console.error("Failed to parse the scenario file:", error);
+        alert("Could not read the scenario file. It may be corrupted or in the wrong format.");
       }
     };
     reader.readAsText(file);
@@ -211,7 +211,7 @@ const App: React.FC = () => {
       <main className="flex-grow grid grid-cols-1 lg:grid-cols-3 gap-4 p-4">
         <div className="lg:col-span-1 bg-white rounded-lg shadow-md p-6 overflow-y-auto flex flex-col">
           <div className="flex mb-4 rounded-md border border-gray-200 overflow-hidden text-sm">
-            {([['cu', 'Pumabús CU (datos reales)'], ['libre', 'Escenario libre']] as ['cu' | 'libre', string][]).map(([clave, texto]) => (
+            {([['cu', 'Pumabús CU (real data)'], ['libre', 'Free scenario']] as ['cu' | 'libre', string][]).map(([clave, texto]) => (
               <button key={clave} onClick={() => setModo(clave)}
                 className={`flex-1 py-2 font-medium ${modo === clave ? 'bg-primary text-white' : 'bg-white text-text-light hover:bg-gray-50'}`}>
                 {texto}
@@ -248,15 +248,15 @@ const App: React.FC = () => {
           {modo === 'libre' && phase === 'loading' && (
              <div className="flex flex-col justify-center items-center h-full">
                 <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-primary"></div>
-                <p className="mt-4 text-text-light">Ejecutando Algoritmo NSGA-II...</p>
-                <p className="text-sm text-secondary">Optimizando rutas para ti.</p>
+                <p className="mt-4 text-text-light">Running the NSGA-II algorithm...</p>
+                <p className="text-sm text-secondary">Optimizing routes for you.</p>
             </div>
           )}
           {modo === 'libre' && phase === 'results' && optimizationResult && (
             <>
               {infoMessage && (
                 <div className="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-4 mb-4 rounded-md shadow-sm" role="alert">
-                  <p className="font-bold">Nota</p>
+                  <p className="font-bold">Note</p>
                   <p className="text-sm">{infoMessage}</p>
                 </div>
               )}

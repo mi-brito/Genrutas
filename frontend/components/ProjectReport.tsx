@@ -11,70 +11,70 @@ const ProjectReport: React.FC<ProjectReportProps> = ({ onClose }) => {
         <button
           onClick={onClose}
           className="absolute top-4 right-4 text-gray-400 hover:text-gray-800 text-4xl font-light"
-          aria-label="Cerrar reporte"
+          aria-label="Close report"
         >
           &times;
         </button>
 
         <header className="text-center mb-10 border-b pb-6">
-            <h3 className="text-sm font-sans tracking-widest text-gray-500 uppercase">Ficha Conceptual del Proyecto</h3>
-            <h1 className="text-5xl font-bold text-gray-800 mt-2">OptiRutasComplementarias-IA</h1>
-            <p className="text-gray-600 mt-3 font-sans text-base">LOGÍSTICA | MOVILIDAD ELÉCTRICA | INTELIGENCIA ARTIFICIAL</p>
+            <h3 className="text-sm font-sans tracking-widest text-gray-500 uppercase">Project Concept Sheet</h3>
+            <h1 className="text-5xl font-bold text-gray-800 mt-2">GenRutas</h1>
+            <p className="text-gray-600 mt-3 font-sans text-base">LOGISTICS | ELECTRIC MOBILITY | ARTIFICIAL INTELLIGENCE</p>
         </header>
 
         <section className="mb-8">
-          <h2 className="text-3xl font-bold text-gray-800 border-l-4 border-primary pl-4 mb-4">OBJETIVO.</h2>
+          <h2 className="text-3xl font-bold text-gray-800 border-l-4 border-primary pl-4 mb-4">OBJECTIVE.</h2>
           <p className="text-gray-700 leading-relaxed text-lg">
-            Desarrollar un sistema computacional en la nube que emplea inteligencia artificial para optimizar **rutas complementarias de transporte eléctrico**, aplicables a universidades, centros de trabajo u otras comunidades. El sistema busca minimizar la distancia total recorrida y el consumo energético, considerando demanda variable de pasajeros, autonomía de los vehículos y la ubicación de estaciones de carga, para promover una movilidad más sostenible y eficiente.
+            Develop a cloud-based system that uses artificial intelligence to plan and optimize <strong>electric feeder transport routes</strong>, applicable to universities, workplaces and other communities. The system seeks to minimize total distance and energy use, taking into account variable passenger demand, vehicle battery range and the location of charging stations, to promote more sustainable and efficient mobility.
           </p>
         </section>
 
         <section className="mb-8">
-            <h2 className="text-3xl font-bold text-gray-800 border-l-4 border-primary pl-4 mb-4">ALCANCES.</h2>
+            <h2 className="text-3xl font-bold text-gray-800 border-l-4 border-primary pl-4 mb-4">SCOPE.</h2>
             <ul className="list-disc list-inside text-gray-700 space-y-3 leading-relaxed text-lg">
-                <li>Reducir los costos operativos a través de la minimización de la distancia y el consumo de energía.</li>
-                <li>Optimizar el uso de la flota de vehículos eléctricos, equilibrando la asignación de rutas para maximizar la cobertura y la satisfacción de la demanda.</li>
-                <li>Minimizar la huella de carbono de las operaciones de transporte al favorecer la electromovilidad y reducir kilómetros innecesarios.</li>
-                <li>Integrar la gestión de la autonomía y las paradas de recarga en la planificación de rutas para garantizar la viabilidad operativa.</li>
-                <li>Proveer a los planificadores un conjunto de soluciones óptimas (Frente de Pareto) que equilibren objetivos en conflicto (ej. tiempo vs. consumo energético).</li>
+                <li>Reduce operating costs by minimizing distance and energy consumption.</li>
+                <li>Optimize the use of the electric fleet, balancing route assignment to maximize coverage and meet demand.</li>
+                <li>Minimize the carbon footprint of transport operations by favoring electric mobility and cutting unnecessary kilometers.</li>
+                <li>Integrate battery range and charging stops into route planning to ensure operational feasibility.</li>
+                <li>Give planners a set of optimal solutions (Pareto front) that balance conflicting objectives (e.g., time vs. energy use).</li>
             </ul>
         </section>
         
         <section className="mb-8">
-            <h2 className="text-3xl font-bold text-gray-800 border-l-4 border-primary pl-4 mb-4">PÚBLICO OBJETIVO.</h2>
+            <h2 className="text-3xl font-bold text-gray-800 border-l-4 border-primary pl-4 mb-4">TARGET AUDIENCE.</h2>
             <p className="text-gray-700 leading-relaxed text-lg">
-                El proyecto se dirige a administradores de campus universitarios, gestores de flotas corporativas, y planificadores de transporte en municipios o comunidades que deseen implementar o mejorar sistemas de transporte complementario ('last-mile') utilizando vehículos eléctricos.
+                The project is aimed at decision-makers: university campus administrators, fleet operators, urban planners and local governments that want to implement or improve feeder (first/last-mile) transport with electric vehicles.
             </p>
         </section>
         
         <section className="mb-8">
-            <h2 className="text-3xl font-bold text-gray-800 border-l-4 border-primary pl-4 mb-4">PROCESOS TECNOLÓGICOS.</h2>
+            <h2 className="text-3xl font-bold text-gray-800 border-l-4 border-primary pl-4 mb-4">TECHNOLOGY PROCESS.</h2>
             <ol className="list-decimal list-inside text-gray-700 space-y-8 leading-relaxed text-lg">
                 <li>
-                    <strong>Definición Interactiva del Escenario:</strong> El usuario configura el problema logístico definiendo la ubicación de la base, los puntos de concentración de pasajeros y las estaciones de carga en el mapa. El panel de control permite ajustar parámetros clave como la capacidad de los vehículos, la demanda de pasajeros y las especificaciones de la flota eléctrica.
+                    <strong>Interactive Scenario Definition:</strong> The user sets up the problem by placing the base, passenger pickup points and charging stations on the map. The control panel lets them adjust key parameters such as vehicle capacity, passenger demand and electric fleet specifications.
                     <img src="https://i.ibb.co/hR7qG1p/Captura-de-pantalla-2024-07-25-a-la-s-12-14-36.png" alt="Setup Panel and Map" className="w-full rounded-lg shadow-md my-4 border" />
-                    <p className="mt-4 text-base font-sans">Los parámetros de entrada que el frontend recopila son:</p>
+                    <p className="mt-4 text-base font-sans">The input parameters collected by the frontend are:</p>
                     <ul className="list-disc list-inside text-gray-700 space-y-2 mt-2 font-sans text-base">
-                      <li><strong>Puntos (Ubicaciones):</strong> Una lista de objetos con ID, latitud, longitud, tipo ('base', 'punto de concentración', 'estación de carga'), y demanda de pasajeros.</li>
-                      <li><strong>Número de Unidades:</strong> La cantidad de vehículos eléctricos disponibles.</li>
-                      <li><strong>Capacidad del Vehículo (pasajeros):</strong> El número máximo de pasajeros que cada unidad puede transportar.</li>
-                      <li><strong>Ventana Operativa y Hora de Inicio:</strong> El rango horario en que se deben completar las rutas.</li>
-                      <li><strong>Autonomía y Consumo del Vehículo:</strong> La capacidad de la batería (kWh) y la eficiencia energética (kWh/km).</li>
+                      <li><strong>Points (Locations):</strong> A list of objects with ID, latitude, longitude, type ('base', 'pickup point', 'charging station') and passenger demand.</li>
+                      <li><strong>Number of Buses:</strong> The number of electric vehicles available.</li>
+                      <li><strong>Vehicle Capacity (passengers):</strong> The maximum number of passengers each bus can carry.</li>
+                      <li><strong>Operating Window and Start Time:</strong> The time range in which routes must be completed.</li>
+                      <li><strong>Vehicle Battery and Consumption:</strong> Battery capacity (kWh) and energy efficiency (kWh/km).</li>
                     </ul>
                 </li>
                 
                 <li>
-                    <strong>Optimización con Algoritmos Genéticos (NSGA-II):</strong> Al solicitar la optimización, el frontend envía los datos a un backend simulado. Este utiliza el algoritmo NSGA-II para explorar miles de combinaciones de rutas, evaluando cada una en función de múltiples objetivos: minimizar la distancia, el tiempo y el consumo energético.
+                    <strong>Optimization with Genetic Algorithms (NSGA-II):</strong> When optimization is requested, the frontend sends the data to the backend, which uses the NSGA-II algorithm to explore thousands of route combinations, evaluating each against multiple objectives: minimizing distance, time and energy use.
                 </li>
                  
                 <li>
-                    <strong>Visualización y Análisis de Resultados:</strong> El frontend recibe y presenta el "Frente de Pareto" con las mejores soluciones encontradas.
+                    <strong>Results Visualization and Analysis:</strong> The frontend receives and displays the "Pareto front" with the best solutions found.
                     <img src="https://i.ibb.co/XzYJ9bT/Captura-de-pantalla-2024-07-25-a-la-s-12-15-23.png" alt="Results map with routes" className="w-full rounded-lg shadow-md my-4 border" />
-                    <p className="mt-4 text-base font-sans">El panel de resultados muestra:</p>
+                    <p className="mt-4 text-base font-sans">The results panel shows:</p>
                     <ul className="list-disc list-inside text-gray-700 space-y-2 mt-2 font-sans text-base">
-                      <li><strong>Gráfico de Pareto:</strong> Un diagrama interactivo para visualizar el trade-off entre tiempo y distancia.</li>
-                      <li><strong>Rutas en el Mapa:</strong> Al seleccionar una solución, sus rutas se dibujan en el mapa, codificadas por color.</li>
-                      <li><strong>Itinerario Detallado y Métricas Energéticas:</strong> Se puede expandir cada ruta para ver el itinerario, junto con el consumo de energía, el costo y el CO₂ ahorrado.</li>
+                      <li><strong>Pareto Chart:</strong> An interactive chart showing the trade-off between time and distance.</li>
+                      <li><strong>Routes on the Map:</strong> When a solution is selected, its routes are drawn on the map, color-coded.</li>
+                      <li><strong>Detailed Itinerary and Energy Metrics:</strong> Each route can be expanded to see its itinerary, along with energy use, cost and CO₂ saved.</li>
                     </ul>
                     <img src="https://i.ibb.co/PM9b7gR/Captura-de-pantalla-2024-07-25-a-la-s-12-15-41.png" alt="Results panel with chart and itinerary" className="w-full rounded-lg shadow-md my-4 border" />
                 </li>
@@ -82,9 +82,9 @@ const ProjectReport: React.FC<ProjectReportProps> = ({ onClose }) => {
         </section>
         
         <section>
-            <h2 className="text-3xl font-bold text-gray-800 border-l-4 border-primary pl-4 mb-4">RELEVANCIA DEL PROYECTO.</h2>
+            <h2 className="text-3xl font-bold text-gray-800 border-l-4 border-primary pl-4 mb-4">PROJECT RELEVANCE.</h2>
             <p className="text-gray-700 leading-relaxed text-lg">
-                OptiRutasComplementarias-IA aborda la pregunta: <strong>¿Cómo podemos diseñar sistemas de transporte complementario que sean eficientes, económicos y sostenibles?</strong> Al aplicar IA a este desafío, el proyecto ofrece una herramienta práctica para reducir costos operativos y la huella de carbono, empoderando a las organizaciones para adoptar la electromovilidad de manera inteligente y basada en datos.
+                GenRutas addresses the question: <strong>How can we design feeder transport systems that are efficient, affordable and sustainable?</strong> By applying AI to this challenge, the project offers a practical tool to reduce operating costs and carbon footprint, helping organizations adopt electric mobility in a smart, data-driven way.
             </p>
         </section>
 

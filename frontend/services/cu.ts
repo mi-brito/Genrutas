@@ -30,6 +30,7 @@ export interface MetricasModelo {
   prueba_hasta: string;
   dias_entrenamiento: number;
   dias_prueba: number;
+  motor?: 'sklearn' | 'mindspore' | 'ensamble';
   modelo: { mae: number; mape_pct: number };
   referencia_semana_anterior: { mae: number; mape_pct: number };
   referencia_promedio_dia_semana: { mae: number; mape_pct: number };

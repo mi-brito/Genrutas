@@ -6,6 +6,7 @@ import {
 } from '../services/cu';
 import { ROUTE_COLORS, fetchRouteData } from '../services/mockApi';
 import EnvironmentalImpact from './EnvironmentalImpact';
+import NumberInput from './NumberInput';
 
 interface PanelCUProps {
   onCapa: (capa: CapaMapaCU | null) => void;
@@ -18,14 +19,20 @@ const hoyLocal = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 const n = (x: number | null | undefined, d = 0) =>
-  x === null || x === undefined ? '—' : x.toLocaleString('es-MX', { minimumFractionDigits: d, maximumFractionDigits: d });
+  x === null || x === undefined ? '—' : x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const mxn = (x: number) => `$${n(x, 0)}`;
-const NOMBRE_PERIODO: Record<string, string> = { clases: 'clases', examenes: 'exámenes', vacaciones: 'vacaciones' };
+// Motor del pronóstico de demanda (variable GENRUTAS_MOTOR del backend).
+const NOMBRE_MOTOR: Record<string, string> = {
+  sklearn: 'Gradient boosting',
+  mindspore: 'Huawei MindSpore neural network',
+  ensamble: 'Gradient boosting + Huawei MindSpore',
+};
+const NOMBRE_PERIODO: Record<string, string> = { clases: 'classes', examenes: 'exams', vacaciones: 'vacation' };
 
 const lineasActuales = (escenario: EscenarioCU, rutas?: number[]) =>
   escenario.rutas
     .filter(r => !rutas || rutas.includes(r.ruta))
-    .map(r => ({ id: `actual-${r.ruta}`, color: r.color, trazo: r.trazo, etiqueta: `<b>Ruta ${r.ruta} actual</b><br>${r.longitud_km} km` }));
+    .map(r => ({ id: `actual-${r.ruta}`, color: r.color, trazo: r.trazo, etiqueta: `<b>Current route ${r.ruta}</b><br>${r.longitud_km} km` }));
 
 const PanelCU: React.FC<PanelCUProps> = ({ onCapa }) => {
   const [escenario, setEscenario] = useState<EscenarioCU | null>(null);
@@ -54,17 +61,17 @@ const PanelCU: React.FC<PanelCUProps> = ({ onCapa }) => {
           todasParadas: senalesParada(e),
           paraderos: e.paraderos.filter(p => !p.base).map(p => ({
             lat: p.lat, lng: p.lng, nombre: p.nombre, valor: p.peso,
-            etiqueta: `Rutas ${p.rutas.join(', ')}<br>Peso por matrícula cercana: ${n(p.peso)}`,
+            etiqueta: `Routes ${p.rutas.join(', ')}<br>Weight from nearby enrollment: ${n(p.peso)}`,
           })),
         });
       })
-      .catch(e => setError(`No se pudo cargar el escenario de CU: ${e.message}. Revisa que el backend esté corriendo y que existan los datos (backend/datos/descargar_datos_cu.py).`));
+      .catch(e => setError(`Could not load the CU scenario: ${e.message}. Check that the backend is running and the data exists (backend/datos/descargar_datos_cu.py).`));
     cargarParametros().then(setParametros).catch(() => undefined);
     return () => onCapa(null);
   }, []);
 
   const calcularDia = async () => {
-    setCargando('Pronosticando el día...');
+    setCargando('Forecasting the day...');
     setError(null);
     try {
       setPlan(await planDia(fecha, kwp, flota));
@@ -78,7 +85,7 @@ const PanelCU: React.FC<PanelCUProps> = ({ onCapa }) => {
 
   const disenar = async () => {
     if (!escenario) return;
-    setCargando(maxParadas === 0 ? 'El NSGA-II está diseñando con todos los paraderos (puede tardar unos minutos)...' : 'El NSGA-II está diseñando las rutas (30 a 60 s)...');
+    setCargando(maxParadas === 0 ? 'NSGA-II is designing with all stops (this can take a few minutes)...' : 'NSGA-II is designing the routes (30 to 60 s)...');
     setError(null);
     try {
       const d = await disenarRutas(fecha, hora, base, oleada, solarPct / 100, maxParadas);
@@ -90,12 +97,12 @@ const PanelCU: React.FC<PanelCUProps> = ({ onCapa }) => {
         const { geometry } = await fetchRouteData(r.trazo.map(comoNodo));
         return {
           id: `nueva-${r.id}`, color: ROUTE_COLORS[i % ROUTE_COLORS.length], trazo: geometry.length > 1 ? geometry : r.trazo,
-          etiqueta: `<b>GenRutas ${r.id}</b><br>${r.paradas.join(' → ')}<br>${r.carga} pasajeros · ${n(r.distancia_m / 1000, 1)} km`,
+          etiqueta: `<b>GenRutas ${r.id}</b><br>${r.paradas.join(' → ')}<br>${r.carga} passengers · ${n(r.distancia_m / 1000, 1)} km`,
         };
       }));
       const directos = d.genrutas.directos.map(v => ({
         id: `directo-${v.paradero}`, color: '#0f172a', trazo: v.trazo,
-        etiqueta: `<b>Directo a ${v.nombre}</b><br>${v.viajes} autobús(es) lleno(s) por salida`,
+        etiqueta: `<b>Direct to ${v.nombre}</b><br>${v.viajes} full bus(es) per departure`,
       }));
       onCapa({
         rutasActuales: lineasActuales(escenario, d.actual.rutas.map(r => r.ruta)),
@@ -103,7 +110,7 @@ const PanelCU: React.FC<PanelCUProps> = ({ onCapa }) => {
         todasParadas: senalesParada(escenario),
         paraderos: d.paradas.map(p => ({
           lat: p.lat, lng: p.lng, nombre: p.nombre, valor: p.pasajeros_oleada,
-          etiqueta: `${p.pasajeros_oleada} pasajeros por salida${p.directos ? ` (${p.directos} directo)` : ''}`,
+          etiqueta: `${p.pasajeros_oleada} passengers per departure${p.directos ? ` (${p.directos} direct)` : ''}`,
         })),
         base: { lat: d.punto_base[0], lng: d.punto_base[1], nombre: d.base },
       });
@@ -120,18 +127,18 @@ const PanelCU: React.FC<PanelCUProps> = ({ onCapa }) => {
   return (
     <div className="flex flex-col h-full space-y-4">
       <div>
-        <h2 className="text-xl font-bold text-text-main">Pumabús en Ciudad Universitaria</h2>
+        <h2 className="text-xl font-bold text-text-main">Pumabús at Ciudad Universitaria</h2>
         <p className="text-xs text-text-light">
-          Rutas y paraderos reales (OpenStreetMap), demanda pronosticada con IA y comparación contra la operación actual.
+          Real routes and stops (OpenStreetMap), AI-forecast demand, and a comparison with current operations.
         </p>
       </div>
 
       {error && <div className="bg-red-50 border-l-4 border-red-400 text-red-800 p-3 rounded text-sm">{error}</div>}
 
       <div className="grid grid-cols-2 gap-3">
-        <div><label className={etiqueta}>Fecha</label><input type="date" className={campo} value={fecha} onChange={e => setFecha(e.target.value)} /></div>
+        <div><label className={etiqueta}>Date</label><input type="date" className={campo} value={fecha} onChange={e => setFecha(e.target.value)} /></div>
         <div>
-          <label className={etiqueta}>Hora</label>
+          <label className={etiqueta}>Hour</label>
           <select className={campo} value={hora} onChange={e => setHora(Number(e.target.value))}>
             {Array.from({ length: 16 }, (_, i) => i + 6).map(h => <option key={h} value={h}>{h}:00 – {h + 1}:00</option>)}
           </select>
@@ -143,39 +150,39 @@ const PanelCU: React.FC<PanelCUProps> = ({ onCapa }) => {
           </select>
         </div>
         <div>
-          <label className={etiqueta}>Salidas cada</label>
+          <label className={etiqueta}>Departures every</label>
           <select className={campo} value={oleada} onChange={e => setOleada(Number(e.target.value))}>
             {[5, 10, 15].map(m => <option key={m} value={m}>{m} min</option>)}
           </select>
         </div>
         <div>
-          <label className={etiqueta}>Energía solar: {solarPct}%</label>
+          <label className={etiqueta}>Solar energy: {solarPct}%</label>
           <input type="range" min={0} max={100} step={10} value={solarPct} onChange={e => setSolarPct(Number(e.target.value))} className="w-full" />
         </div>
         <div>
-          <label className={etiqueta}>Paraderos actuales a usar</label>
+          <label className={etiqueta}>Current stops to use</label>
           <select className={campo} value={maxParadas} onChange={e => setMaxParadas(Number(e.target.value))}>
-            <option value={12}>12 con más demanda (rápido)</option>
-            <option value={24}>24 con más demanda</option>
-            <option value={0}>Todos los de la base</option>
+            <option value={12}>12 busiest (fast)</option>
+            <option value={24}>24 busiest</option>
+            <option value={0}>All stops of the base (every departure visits all)</option>
           </select>
         </div>
         <div>
-          <label className={etiqueta}>Autobuses en la flota</label>
-          <input type="number" min={1} max={500} step={1} className={campo} value={flota} onChange={e => setFlota(Math.max(1, Number(e.target.value) || 60))} />
-          <p className="text-[11px] text-gray-500 mt-0.5">Pumabús hoy: 60 (Memoria UNAM 2024). Afecta el plan del día.</p>
+          <label className={etiqueta}>Buses in the fleet</label>
+          <NumberInput min={1} max={500} step={1} integer className={campo} value={flota} onValueChange={setFlota} />
+          <p className="text-[11px] text-gray-500 mt-0.5">Pumabús today: 60 (Memoria UNAM 2024). Affects the full-day plan.</p>
         </div>
-        <div><label className={etiqueta}>Paneles en bases (kWp)</label><input type="number" min={0} step={100} className={campo} value={kwp} onChange={e => setKwp(Number(e.target.value))} /></div>
+        <div><label className={etiqueta}>Solar panels at bases (kWp)</label><NumberInput min={0} step={100} className={campo} value={kwp} onValueChange={setKwp} /></div>
       </div>
 
       <div className="grid grid-cols-2 gap-2">
         <button onClick={calcularDia} disabled={!!cargando || !escenario}
           className="py-2 px-3 border border-primary text-primary rounded-md text-sm font-medium hover:bg-green-50 disabled:opacity-50">
-          Pronóstico del día
+          Day forecast
         </button>
         <button onClick={disenar} disabled={!!cargando || !escenario}
           className="py-2 px-3 bg-primary text-white rounded-md text-sm font-medium hover:bg-green-600 disabled:opacity-50">
-          Diseñar rutas (NSGA-II)
+          Design routes (NSGA-II)
         </button>
       </div>
 
@@ -187,7 +194,7 @@ const PanelCU: React.FC<PanelCUProps> = ({ onCapa }) => {
 
       <div className="border-b border-gray-200">
         <nav className="-mb-px flex space-x-4 text-sm">
-          {([['rutas', 'Rutas nuevas'], ['dia', 'Día completo'], ['modelo', 'Modelo y fuentes']] as [Pestana, string][]).map(([clave, texto]) => (
+          {([['rutas', 'New routes'], ['dia', 'Full day'], ['modelo', 'Model and sources']] as [Pestana, string][]).map(([clave, texto]) => (
             <button key={clave} onClick={() => setPestana(clave)}
               className={`${pestana === clave ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-700'} py-2 px-1 border-b-2 font-medium`}>
               {texto}
@@ -198,10 +205,10 @@ const PanelCU: React.FC<PanelCUProps> = ({ onCapa }) => {
 
       <div className="flex-grow overflow-y-auto pr-1">
         {pestana === 'rutas' && (diseno ? <ResultadoRutas d={diseno} parametros={parametros} /> : (
-          <p className="text-sm text-text-light">Elige fecha, hora y base, y pulsa <b>Diseñar rutas</b>. En el mapa, las líneas punteadas son las rutas actuales del Pumabús.</p>
+          <p className="text-sm text-text-light">Choose a date, hour and base, then click <b>Design routes</b>. On the map, dashed lines are the current Pumabús routes.</p>
         ))}
         {pestana === 'dia' && (plan ? <ResultadoDia p={plan} /> : (
-          <p className="text-sm text-text-light">Pulsa <b>Pronóstico del día</b> para ver la demanda hora por hora y cómo reparte GenRutas los recorridos.</p>
+          <p className="text-sm text-text-light">Click <b>Day forecast</b> to see hour-by-hour demand and how GenRutas distributes the trips.</p>
         ))}
         {pestana === 'modelo' && escenario && <Modelo e={escenario} plan={plan} diseno={diseno} />}
       </div>
@@ -213,32 +220,32 @@ const PanelCU: React.FC<PanelCUProps> = ({ onCapa }) => {
 const ResultadoRutas: React.FC<{ d: DisenoCU; parametros?: Parametro[] }> = ({ d, parametros }) => {
   const a = d.actual, g = d.genrutas;
   const columnas: [string, EscenarioImpacto, string][] = [
-    ['Actual · diésel', a.impacto.escenarios.diesel, 'hoy'],
-    ['Actual · eléctrico', a.impacto.escenarios.electrico_red, 'red CFE'],
-    ['GenRutas · eléctrico', g.impacto.escenarios.electrico_red, 'red CFE'],
+    ['Current · diesel', a.impacto.escenarios.diesel, 'today'],
+    ['Current · electric', a.impacto.escenarios.electrico_red, 'CFE grid'],
+    ['GenRutas · electric', g.impacto.escenarios.electrico_red, 'CFE grid'],
     ['GenRutas · solar', g.impacto.escenarios.electrico_solar, `${Math.round(g.impacto.fraccion_solar * 100)}% solar`],
   ];
   const co2Hoy = a.impacto.escenarios.diesel.co2_kg;
   const filasServicio: [string, number | null, number | null, number, boolean | null][] = [
-    ['Recorridos por hora', a.recorridos_hora, g.recorridos_hora, 1, null],
-    ['km por hora', a.km_hora, g.km_hora, 0, true],
-    ['Autobuses en servicio', a.unidades, g.unidades, 1, true],
-    ['Espera promedio (min)', a.espera_prom_min, g.espera_prom_min, 1, true],
-    ['Pasajeros por km', a.pasajeros_por_km, g.pasajeros_por_km, 1, false],
-    ['kWh por pasajero', a.kwh_por_pasajero, g.kwh_por_pasajero, 3, true],
+    ['Trips per hour', a.recorridos_hora, g.recorridos_hora, 1, null],
+    ['km per hour', a.km_hora, g.km_hora, 0, true],
+    ['Buses in service', a.unidades, g.unidades, 1, true],
+    ['Average wait (min)', a.espera_prom_min, g.espera_prom_min, 1, true],
+    ['Passengers per km', a.pasajeros_por_km, g.pasajeros_por_km, 1, false],
+    ['kWh per passenger', a.kwh_por_pasajero, g.kwh_por_pasajero, 3, true],
   ];
 
   return (
     <div className="space-y-4 text-sm">
       <div className="p-3 bg-blue-50 border border-blue-200 rounded-md text-blue-900">
-        <b>{n(d.demanda_hora)} pasajeros</b> de {d.hora}:00 a {d.hora + 1}:00 en la base {d.base}
-        {' '}({n(d.pasajeros_oleada)} por salida). Pronóstico del día: {n(d.pasajeros_dia)} viajes en todo el Pumabús, periodo de {NOMBRE_PERIODO[d.periodo] ?? d.periodo}.
+        <b>{n(d.demanda_hora)} passengers</b> from {d.hora}:00 to {d.hora + 1}:00 at the {d.base} base
+        {' '}({n(d.pasajeros_oleada)} per departure). Day forecast: {n(d.pasajeros_dia)} trips across the whole Pumabús, {NOMBRE_PERIODO[d.periodo] ?? d.periodo} period.
       </div>
 
       <div>
-        <h3 className="font-semibold text-text-main mb-1">Servicio en esa hora</h3>
+        <h3 className="font-semibold text-text-main mb-1">Service in that hour</h3>
         <table className="w-full text-xs">
-          <thead><tr className="text-left text-gray-500"><th className="py-1">Indicador</th><th>Rutas actuales</th><th>GenRutas</th></tr></thead>
+          <thead><tr className="text-left text-gray-500"><th className="py-1">Indicator</th><th>Current routes</th><th>GenRutas</th></tr></thead>
           <tbody className="divide-y divide-gray-100">
             {filasServicio.map(([nombre, x, y, dec, menorEsMejor]) => {
               const mejor = menorEsMejor !== null && x !== null && y !== null && (menorEsMejor ? y < x : y > x);
@@ -255,44 +262,44 @@ const ResultadoRutas: React.FC<{ d: DisenoCU; parametros?: Parametro[] }> = ({ d
       </div>
 
       <div>
-        <h3 className="font-semibold text-text-main mb-1">Electrificación y energía solar (por hora)</h3>
+        <h3 className="font-semibold text-text-main mb-1">Electrification and solar energy (per hour)</h3>
         <div className="grid grid-cols-2 gap-2">
           {columnas.map(([titulo, e, sub], i) => (
             <div key={titulo} className={`p-2 rounded border ${i === 3 ? 'border-primary bg-green-50' : 'border-gray-200 bg-white'}`}>
               <p className="font-semibold text-text-main text-xs">{titulo} <span className="font-normal text-gray-500">· {sub}</span></p>
               <p className="text-lg font-bold">{n(e.co2_kg, 1)} kg CO₂</p>
               <p className="text-xs text-text-light">{mxn(e.costo_total_mxn)} · {e.litros > 0 ? `${n(e.litros, 0)} L` : `${n(e.kwh, 0)} kWh`}</p>
-              {i > 0 && co2Hoy > 0 && <p className="text-xs text-green-700">{n(100 * (1 - e.co2_kg / co2Hoy), 0)}% menos CO₂ que hoy</p>}
+              {i > 0 && co2Hoy > 0 && <p className="text-xs text-green-700">{n(100 * (1 - e.co2_kg / co2Hoy), 0)}% less CO₂ than today</p>}
             </div>
           ))}
         </div>
       </div>
 
       <div>
-        <h3 className="font-semibold text-text-main mb-1">Rutas que propone GenRutas (cada {g.oleada_min} min)</h3>
+        <h3 className="font-semibold text-text-main mb-1">Routes proposed by GenRutas (every {g.oleada_min} min)</h3>
         <ul className="space-y-1 text-xs">
           {g.directos.map(v => (
-            <li key={`d${v.paradero}`} className="p-2 bg-gray-50 rounded"><b>Directo</b> {d.base} ⇄ {v.nombre}: {v.viajes} autobús lleno por salida, {n(v.km, 1)} km</li>
+            <li key={`d${v.paradero}`} className="p-2 bg-gray-50 rounded"><b>Direct</b> {d.base} ⇄ {v.nombre}: {v.viajes} full bus per departure, {n(v.km, 1)} km</li>
           ))}
           {g.rutas_nsga2.map((r, i) => (
             <li key={r.id} className="p-2 bg-gray-50 rounded flex">
               <span className="w-3 h-3 rounded-full mr-2 mt-0.5 flex-shrink-0" style={{ backgroundColor: ROUTE_COLORS[i % ROUTE_COLORS.length] }} />
-              <span>{r.paradas.join(' → ')} · {r.carga} pasajeros · {n(r.distancia_m / 1000, 1)} km · {Math.round(r.tiempo_s / 60)} min{r.reparada ? ' · partida por capacidad' : ''}</span>
+              <span>{r.paradas.join(' → ')} · {r.carga} passengers · {n(r.distancia_m / 1000, 1)} km · {Math.round(r.tiempo_s / 60)} min{r.reparada ? ' · split for capacity' : ''}</span>
             </li>
           ))}
         </ul>
         {g.rutas_reparadas > 0 && (
-          <p className="text-xs text-gray-500 mt-1">{g.rutas_reparadas} ruta(s) se partieron en el orden de visita porque el algoritmo genético las dejó por encima de 85 pasajeros.</p>
+          <p className="text-xs text-gray-500 mt-1">{g.rutas_reparadas} route(s) were split in visiting order because the genetic algorithm left them above 85 passengers.</p>
         )}
       </div>
 
       <details className="text-xs">
-        <summary className="cursor-pointer text-secondary">Impacto con detalle y fuentes</summary>
+        <summary className="cursor-pointer text-secondary">Detailed impact and sources</summary>
         <div className="mt-2"><EnvironmentalImpact impacto={g.impacto} parametros={parametros} /></div>
       </details>
 
       <details className="text-xs text-gray-600">
-        <summary className="cursor-pointer text-secondary">Supuestos</summary>
+        <summary className="cursor-pointer text-secondary">Assumptions</summary>
         <ul className="list-disc ml-4 mt-1 space-y-1">{d.supuestos.map(s => <li key={s}>{s}</li>)}</ul>
       </details>
     </div>
@@ -308,8 +315,8 @@ const ResultadoDia: React.FC<{ p: PlanDia }> = ({ p }) => {
   return (
     <div className="space-y-4 text-sm">
       <div className="p-3 bg-blue-50 border border-blue-200 rounded-md text-blue-900">
-        <b>{n(p.pasajeros_dia)} viajes</b> pronosticados en todo el Pumabús el {p.fecha} ({NOMBRE_PERIODO[p.periodo]}
-        {p.semana_semestre ? `, semana ${p.semana_semestre} del semestre` : ''}{p.festivo ? ', día festivo' : ''}).
+        <b>{n(p.pasajeros_dia)} trips</b> forecast across the whole Pumabús on {p.fecha} ({NOMBRE_PERIODO[p.periodo]}
+        {p.semana_semestre ? `, week ${p.semana_semestre} of the semester` : ''}{p.festivo ? ', public holiday' : ''}).
       </div>
       <div style={{ height: 230 }}>
         <ResponsiveContainer width="100%" height="100%">
@@ -320,30 +327,30 @@ const ResultadoDia: React.FC<{ p: PlanDia }> = ({ p }) => {
             <YAxis yAxisId="der" orientation="right" tick={{ fontSize: 10 }} />
             <Tooltip />
             <Legend wrapperStyle={{ fontSize: 11 }} />
-            <Bar yAxisId="izq" dataKey="demanda" name="Pasajeros/h" fill="#cbd5e1" />
-            <Line yAxisId="der" dataKey="actual" name="Recorridos actuales" stroke="#64748b" strokeDasharray="5 4" dot={false} />
-            <Line yAxisId="der" dataKey="genrutas" name="Recorridos GenRutas" stroke="#22C55E" strokeWidth={2} dot={false} />
+            <Bar yAxisId="izq" dataKey="demanda" name="Passengers/h" fill="#cbd5e1" />
+            <Line yAxisId="der" dataKey="actual" name="Current trips" stroke="#64748b" strokeDasharray="5 4" dot={false} />
+            <Line yAxisId="der" dataKey="genrutas" name="GenRutas trips" stroke="#22C55E" strokeWidth={2} dot={false} />
           </ComposedChart>
         </ResponsiveContainer>
       </div>
       <table className="w-full text-xs">
-        <thead><tr className="text-left text-gray-500"><th className="py-1">Todo el día</th><th>Actual</th><th>GenRutas</th></tr></thead>
+        <thead><tr className="text-left text-gray-500"><th className="py-1">Whole day</th><th>Current</th><th>GenRutas</th></tr></thead>
         <tbody className="divide-y divide-gray-100">
-          <tr><td className="py-1 text-text-light">Recorridos / km</td><td>{n(b.recorridos)} / {n(b.km)}</td><td>{n(g.recorridos)} / {n(g.km)}</td></tr>
-          <tr><td className="py-1 text-text-light">Pasajeros por recorrido en el pico (vs. capacidad)</td><td>{n(b.ocupacion_pico_pct)}%</td><td className="font-bold text-green-700">{n(g.ocupacion_pico_pct)}%</td></tr>
-          <tr><td className="py-1 text-text-light">Pasajeros por recorrido en el valle</td><td>{n(b.ocupacion_valle_pct)}%</td><td>{n(g.ocupacion_valle_pct)}%</td></tr>
-          <tr><td className="py-1 text-text-light">Autobuses en servicio en el pico</td><td>{n(b.unidades_pico, 1)}</td><td>{n(g.unidades_pico, 1)}</td></tr>
-          <tr><td className="py-1 text-text-light">Autobuses libres para cargar (9–15 h)</td><td>{n(b.unidades_libres_valle, 1)}</td><td>{n(g.unidades_libres_valle, 1)}</td></tr>
-          <tr><td className="py-1 text-text-light">Energía del día / solar con {n(p.kwp_solar)} kWp</td><td colSpan={2}>{n(g.kwh)} kWh · {n(g.kwh_solar)} kWh solares ({n(g.fraccion_solar * 100)}%)</td></tr>
-          <tr><td className="py-1 text-text-light">CO₂ del día: diésel → eléctrico → eléctrico + solar</td>
+          <tr><td className="py-1 text-text-light">Trips / km</td><td>{n(b.recorridos)} / {n(b.km)}</td><td>{n(g.recorridos)} / {n(g.km)}</td></tr>
+          <tr><td className="py-1 text-text-light">Passengers per trip at peak (vs. capacity)</td><td>{n(b.ocupacion_pico_pct)}%</td><td className="font-bold text-green-700">{n(g.ocupacion_pico_pct)}%</td></tr>
+          <tr><td className="py-1 text-text-light">Passengers per trip off-peak</td><td>{n(b.ocupacion_valle_pct)}%</td><td>{n(g.ocupacion_valle_pct)}%</td></tr>
+          <tr><td className="py-1 text-text-light">Buses in service at peak</td><td>{n(b.unidades_pico, 1)}</td><td>{n(g.unidades_pico, 1)}</td></tr>
+          <tr><td className="py-1 text-text-light">Buses free to charge (9–15 h)</td><td>{n(b.unidades_libres_valle, 1)}</td><td>{n(g.unidades_libres_valle, 1)}</td></tr>
+          <tr><td className="py-1 text-text-light">Day energy / solar with {n(p.kwp_solar)} kWp</td><td colSpan={2}>{n(g.kwh)} kWh · {n(g.kwh_solar)} kWh solar ({n(g.fraccion_solar * 100)}%)</td></tr>
+          <tr><td className="py-1 text-text-light">Day CO₂: diesel → electric → electric + solar</td>
             <td colSpan={2}>{n(g.impacto.escenarios.diesel.co2_kg / 1000, 2)} → {n(g.impacto.escenarios.electrico_red.co2_kg / 1000, 2)} → <b className="text-green-700">{n(g.impacto.escenarios.electrico_solar.co2_kg / 1000, 2)} t</b></td></tr>
         </tbody>
       </table>
       <p className="text-xs text-gray-500">
-        GenRutas no agrega recorridos: mueve los del valle y la noche a los picos. "Pasajeros por recorrido" puede pasar de 100% porque la gente sube y baja a lo largo de la ruta.
+        GenRutas does not add trips: it moves off-peak and night trips to the peaks. "Passengers per trip" can exceed 100% because people board and alight along the route.
       </p>
       <details className="text-xs text-gray-600">
-        <summary className="cursor-pointer text-secondary">Supuestos</summary>
+        <summary className="cursor-pointer text-secondary">Assumptions</summary>
         <ul className="list-disc ml-4 mt-1 space-y-1">{p.supuestos.map(s => <li key={s}>{s}</li>)}</ul>
       </details>
     </div>
@@ -353,7 +360,7 @@ const ResultadoDia: React.FC<{ p: PlanDia }> = ({ p }) => {
 // Todos los paraderos actuales (incluidos los de las bases) como señal de parada en el mapa.
 const senalesParada = (e: EscenarioCU) => e.paraderos.map(p => ({
   lat: p.lat, lng: p.lng, nombre: p.nombre,
-  rutas: p.rutas.length ? `Rutas ${p.rutas.join(', ')}` : (p.base ? `Base ${p.base}` : ''),
+  rutas: p.rutas.length ? `Routes ${p.rutas.join(', ')}` : (p.base ? `${p.base} base` : ''),
 }));
 
 // --- Modelo y fuentes ---
@@ -362,35 +369,35 @@ const Modelo: React.FC<{ e: EscenarioCU; plan: PlanDia | null; diseno: DisenoCU 
   return (
     <div className="space-y-4 text-sm">
       <div>
-        <h3 className="font-semibold text-text-main mb-1">Pronóstico de demanda (IA)</h3>
+        <h3 className="font-semibold text-text-main mb-1">Demand forecast (AI)</h3>
         <p className="text-xs text-text-light mb-2">
-          Gradient boosting entrenado con la afluencia diaria real de Metro Universidad y Copilco (datos abiertos CDMX, hasta {e.datos_hasta}),
-          el calendario UNAM, días festivos y clima. Validado con {m.dias_prueba} días que el modelo no vio ({m.prueba_desde} a {m.prueba_hasta}).
+          {NOMBRE_MOTOR[m.motor ?? 'sklearn']} trained on real daily ridership at Metro Universidad and Copilco (CDMX open data, up to {e.datos_hasta}),
+          the UNAM calendar, public holidays and weather. Validated on {m.dias_prueba} days the model never saw ({m.prueba_desde} to {m.prueba_hasta}).
         </p>
         <table className="w-full text-xs">
-          <thead><tr className="text-left text-gray-500"><th className="py-1">Método</th><th>Error promedio</th></tr></thead>
+          <thead><tr className="text-left text-gray-500"><th className="py-1">Method</th><th>Average error</th></tr></thead>
           <tbody className="divide-y divide-gray-100">
-            <tr><td className="py-1 font-semibold">GenRutas (gradient boosting)</td><td className="font-bold text-green-700">{m.modelo.mape_pct}%</td></tr>
-            <tr><td className="py-1">Mismo día de la semana anterior</td><td>{m.referencia_semana_anterior.mape_pct}%</td></tr>
-            <tr><td className="py-1">Promedio por día de la semana</td><td>{m.referencia_promedio_dia_semana.mape_pct}%</td></tr>
+            <tr><td className="py-1 font-semibold">GenRutas ({NOMBRE_MOTOR[m.motor ?? 'sklearn']})</td><td className="font-bold text-green-700">{m.modelo.mape_pct}%</td></tr>
+            <tr><td className="py-1">Same day of the previous week</td><td>{m.referencia_semana_anterior.mape_pct}%</td></tr>
+            <tr><td className="py-1">Average by day of the week</td><td>{m.referencia_promedio_dia_semana.mape_pct}%</td></tr>
           </tbody>
         </table>
       </div>
       <div className="text-xs text-text-light space-y-1">
-        <p><b>Rutas actuales:</b> {e.rutas.length} rutas del Pumabús con trazo de OpenStreetMap ({e.rutas.map(r => r.ruta).join(', ')}).</p>
-        <p><b>Paraderos:</b> {e.paraderos.length}, con peso según la matrícula de licenciatura de las facultades cercanas (Agenda Estadística UNAM 2025).</p>
-        {e.horas_sol_pico && <p><b>Sol en CU:</b> {n(e.horas_sol_pico, 1)} horas solares pico al día (radiación horaria Open-Meteo/ERA5, último año).</p>}
-        {diseno?.motor && <p><b>Motor:</b> matriz {diseno.motor.fuenteMatriz}, {diseno.motor.soluciones_frente} soluciones en el frente de Pareto.</p>}
+        <p><b>Current routes:</b> {e.rutas.length} Pumabús routes traced from OpenStreetMap ({e.rutas.map(r => r.ruta).join(', ')}).</p>
+        <p><b>Stops:</b> {e.paraderos.length}, weighted by undergraduate enrollment of nearby faculties (Agenda Estadística UNAM 2025).</p>
+        {e.horas_sol_pico && <p><b>Sun at CU:</b> {n(e.horas_sol_pico, 1)} peak sun hours per day (hourly radiation from Open-Meteo/ERA5, last year).</p>}
+        {diseno?.motor && <p><b>Engine:</b> {diseno.motor.fuenteMatriz} matrix, {diseno.motor.soluciones_frente} solutions on the Pareto front.</p>}
       </div>
       {diseno?.motor?.graficas?.progreso_optimizacion && (
         <div className="space-y-2">
-          <h3 className="font-semibold text-text-main">Algoritmo genético (NSGA-II)</h3>
-          <p className="text-xs text-text-light">Convergencia en 100 generaciones y frente de Pareto de la última corrida de "Diseñar rutas".</p>
-          <img src={diseno.motor.graficas.progreso_optimizacion} alt="Convergencia del NSGA-II" className="w-full rounded border" />
-          {diseno.motor.graficas.soluciones_finales && <img src={diseno.motor.graficas.soluciones_finales} alt="Frente de Pareto" className="w-full rounded border" />}
+          <h3 className="font-semibold text-text-main">Genetic algorithm (NSGA-II)</h3>
+          <p className="text-xs text-text-light">Convergence over 100 generations and Pareto front from the last "Design routes" run.</p>
+          <img src={diseno.motor.graficas.progreso_optimizacion} alt="NSGA-II convergence" className="w-full rounded border" />
+          {diseno.motor.graficas.soluciones_finales && <img src={diseno.motor.graficas.soluciones_finales} alt="Pareto front" className="w-full rounded border" />}
         </div>
       )}
-      <p className="text-xs text-gray-500">Datos de OpenStreetMap © colaboradores de OpenStreetMap (ODbL).</p>
+      <p className="text-xs text-gray-500">Map data © OpenStreetMap contributors (ODbL).</p>
     </div>
   );
 };

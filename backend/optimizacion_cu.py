@@ -24,7 +24,12 @@ SERVICIO_MIN = 2           # minutos para subir o bajar pasajeros en cada parada
 FACTOR_DESVIO = 1.3        # calle vs. línea recta (el mismo del motor sin Mapbox)
 
 
+RED_COMPLETA = "Red completa"  # todas las rutas y paraderos, saliendo de Metro Universidad
+
+
 def _rutas_de_base(base):
+    if base == RED_COMPLETA:
+        return list(operacion_cu.BASE_DE_RUTA)
     return [r for r, b in operacion_cu.BASE_DE_RUTA.items() if b == base]
 
 
@@ -38,9 +43,11 @@ def participacion_base(base):
 
 
 def _punto_base(base):
+    if base == RED_COMPLETA:
+        base = "Metro Universidad"
     puntos = [(p["lat"], p["lng"]) for p in escenario_cu.paraderos() if p["base"] == base]
     if not puntos:
-        raise ValueError(f"No hay paraderos de la base {base} en OpenStreetMap")
+        raise ValueError(f"No stops found for base {base} in OpenStreetMap")
     return (sum(p[0] for p in puntos) / len(puntos), sum(p[1] for p in puntos) / len(puntos))
 
 
@@ -219,10 +226,10 @@ def disenar(fecha: date, hora: int, base: str = "Metro Universidad", oleada_min:
         "motor": None if not vrp else {"aviso": vrp["aviso"], "fuenteMatriz": vrp["fuenteMatriz"],
                                        "graficas": vrp["graficas"], "soluciones_frente": len(vrp["paretoFront"])},
         "supuestos": [
-            "Demanda de la hora: pronóstico diario (Metro Universidad + Copilco, calibrado a 27.3 M de usuarios) × perfil horario × participación de la base en los recorridos de 2014.",
-            "En la hora analizada los viajes van hacia o desde la base (patrón de picos de Cifuentes 2016).",
-            f"GenRutas sale cada {oleada_min} min; los paraderos que llenan un autobús reciben viajes directos y el resto lo combina el NSGA-II.",
-            "Rutas actuales: trazo de OpenStreetMap y frecuencias GPS de 2014 escaladas a la Memoria UNAM 2024.",
-            f"{SERVICIO_MIN} min por parada para subir o bajar; distancias en línea recta × {FACTOR_DESVIO} a {velocidad:g} km/h.",
+            "Hourly demand: daily forecast (Metro Universidad + Copilco, calibrated to 27.3 M riders) × hourly profile × the base's share of 2014 trips.",
+            "In the analyzed hour, trips go to or from the base (peak pattern from Cifuentes 2016).",
+            f"GenRutas departs every {oleada_min} min; stops that fill a bus get direct trips and NSGA-II combines the rest.",
+            "Current routes: OpenStreetMap geometry and 2014 GPS frequencies scaled to Memoria UNAM 2024.",
+            f"{SERVICIO_MIN} min per stop for boarding or alighting; straight-line distances × {FACTOR_DESVIO} at {velocidad:g} km/h.",
         ],
     }

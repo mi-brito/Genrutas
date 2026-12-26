@@ -10,25 +10,25 @@ Niveles de confianza:
 """
 
 FUENTES = {
-    "memoria_unam_2024": ("Memoria UNAM 2024, Dirección General de Servicios Generales y Movilidad",
+    "memoria_unam_2024": ("Memoria UNAM 2024, General Directorate of Services and Mobility (DGSGM)",
                           "https://www.planeacion.unam.mx/Memoria/2024/PDF/15.3-DGSGM.pdf"),
-    "icct_2022": ("ICCT (2022), Estrategia de despliegue de flota eléctrica, Metrobús Líneas 3 y 4",
+    "icct_2022": ("ICCT (2022), Electric fleet deployment strategy, Metrobús Lines 3 and 4",
                   "https://theicct.org/wp-content/uploads/2022/03/hdv-latam-estrategia-despliegue-flota-electrica-sistema-corredores-transporte-publico-ciudad-mexico-metrobus-lineas-3-y-4.pdf"),
-    "icct_dic_2022": ("ICCT (dic. 2022), Análisis de desempeño de buses eléctricos en CDMX",
+    "icct_dic_2022": ("ICCT (Dec. 2022), Performance analysis of electric buses in Mexico City",
                       "https://theicct.org/publication/mexico-hvs-zebra-analisis-desempeno-buses-electricos-cdmx-dec22/"),
-    "inegycei": ("INECC, INEGYCEI, Anexo E Energía: factor de emisión del diésel",
+    "inegycei": ("INECC, INEGYCEI, Annex E Energy: diesel emission factor",
                  "https://www.snieg.mx/DocAcervoINN/documentacion/inf_nvo_acervo/snigma/Inv_Nal_Gas_Comp_Efect_Inver/NIR_Anexo_E_Energia_EML_4a_lect_21ago18.pdf"),
-    "fe_sen_2024": ("CRE/SEMARNAT, Aviso del factor de emisión del Sistema Eléctrico Nacional 2024",
+    "fe_sen_2024": ("CRE/SEMARNAT, 2024 National Electric System emission factor notice",
                     "https://www.gob.mx/cms/uploads/attachment/file/981194/aviso_fesen_2024.pdf"),
-    "diesel_oct_2026": ("Precio promedio del diésel en CDMX, 11-oct-2026 (CNE/PROFECO vía Infobae)",
+    "diesel_oct_2026": ("Average diesel price in Mexico City, Oct 11 2026 (CNE/PROFECO via Infobae)",
                         "https://www.infobae.com/mexico/2026/10/12/precio-de-la-gasolina-en-ciudad-de-mexico-este-11-de-octubre/"),
-    "tesis_cifuentes_2016": ("Cifuentes Martínez (2016), tesis de maestría, Instituto de Ingeniería UNAM",
+    "tesis_cifuentes_2016": ("Cifuentes Martínez (2016), master's thesis, UNAM Institute of Engineering",
                              "https://tesiunamdocumentos.dgb.unam.mx/ptd2016/septiembre/0750613/0750613.pdf"),
-    "fundacion_unam": ("Fundación UNAM, Pumabús estrena 25 unidades",
+    "fundacion_unam": ("Fundación UNAM, Pumabús debuts 25 new buses",
                        "https://www.fundacionunam.org.mx/vanguardia-unam/pumabus-estrena-25-unidades/"),
-    "pvwatts": ("NREL PVWatts, pérdidas del sistema por defecto (14 %)",
+    "pvwatts": ("NREL PVWatts, default system losses (14%)",
                 "https://pvwatts.nrel.gov/"),
-    "open_meteo": ("Open-Meteo Historical Weather API (reanálisis ERA5), radiación horaria en CU",
+    "open_meteo": ("Open-Meteo Historical Weather API (ERA5 reanalysis), hourly radiation at CU",
                    "https://open-meteo.com/en/docs/historical-weather-api"),
 }
 
@@ -39,44 +39,44 @@ def _p(valor, unidad, fuente, nivel, nota=""):
 
 PARAMETROS = {
     # --- Operación del Pumabús ---
-    "flota_unidades": _p(60, "unidades", "memoria_unam_2024", "oficial", "Más 2 camionetas para personas con discapacidad."),
-    "rutas": _p(13, "rutas", "memoria_unam_2024", "oficial"),
-    "km_anuales": _p(2_500_000, "km/año", "memoria_unam_2024", "oficial", "La fuente dice 'aproximadamente'."),
-    "usuarios_anuales": _p(27_300_000, "usuarios/año", "memoria_unam_2024", "oficial", "La fuente dice 'aproximadamente'."),
-    "capacidad_pasajeros": _p(85, "pasajeros", "fundacion_unam", "oficial", "Unidades Volkswagen de 11 m."),
-    "velocidad_kmh": _p(15.0, "km/h", "tesis_cifuentes_2016", "academico", "Mediana medida con GPS en 2014 (rango 7–20)."),
+    "flota_unidades": _p(60, "buses", "memoria_unam_2024", "oficial", "Plus 2 vans for people with disabilities."),
+    "rutas": _p(13, "routes", "memoria_unam_2024", "oficial"),
+    "km_anuales": _p(2_500_000, "km/year", "memoria_unam_2024", "oficial", "The source says 'approximately'."),
+    "usuarios_anuales": _p(27_300_000, "riders/year", "memoria_unam_2024", "oficial", "The source says 'approximately'."),
+    "capacidad_pasajeros": _p(85, "passengers", "fundacion_unam", "oficial", "Volkswagen 11 m buses."),
+    "velocidad_kmh": _p(15.0, "km/h", "tesis_cifuentes_2016", "academico", "Median measured by GPS in 2014 (range 7–20)."),
 
     # --- Autobús eléctrico (proxies del Metrobús CDMX) ---
     "consumo_ev_kwh_km": _p(1.0, "kWh/km", "icct_dic_2022", "proxy",
-                            "Metrobús: 0.92 kWh/km vacío y 1.23 al 105 % de carga (18 m); 1.2 preliminar (12 m). Rango de prueba 0.9–1.2."),
-    "bateria_kwh": _p(330, "kWh", "icct_2022", "proxy", "Volvo 7900 eléctrico de 12 m, Línea 4 del Metrobús."),
-    "potencia_cargador_kw": _p(150, "kW", "icct_2022", "proxy", "Cargadores del patio de la Línea 3 del Metrobús."),
-    "reserva_bateria": _p(0.20, "fracción", "icct_2022", "proxy", "Estado de carga mínimo de operación."),
+                            "Metrobús: 0.92 kWh/km empty and 1.23 at 105% load (18 m); 1.2 preliminary (12 m). Test range 0.9–1.2."),
+    "bateria_kwh": _p(330, "kWh", "icct_2022", "proxy", "Volvo 7900 Electric 12 m, Metrobús Line 4."),
+    "potencia_cargador_kw": _p(150, "kW", "icct_2022", "proxy", "Depot chargers of Metrobús Line 3."),
+    "reserva_bateria": _p(0.20, "fraction", "icct_2022", "proxy", "Minimum operating state of charge."),
 
     # --- Autobús diésel ---
     "consumo_diesel_l_km": _p(0.50, "L/km", "icct_2022", "proxy",
-                              "Metrobús 12 m: 0.59 L/km; ajustado a unidad de 11 m. Rango 0.45–0.60. No hay dato publicado del Pumabús."),
+                              "Metrobús 12 m: 0.59 L/km; adjusted to an 11 m bus. Range 0.45–0.60. No published Pumabús data."),
     "fe_diesel_kg_l": _p(2.596, "kg CO₂/L", "inegycei", "oficial"),
-    "precio_diesel_mxn_l": _p(26.97, "MXN/L", "diesel_oct_2026", "oficial", "Precio al público; tope voluntario de 27 MXN/L."),
-    "nox_g_km": _p(5.86, "g NOx/km", "icct_2022", "academico", "Autobús 12 m Euro V (HBEFA)."),
-    "pm25_g_km": _p(0.08, "g PM2.5/km", "icct_2022", "academico", "Autobús 12 m Euro V (HBEFA)."),
+    "precio_diesel_mxn_l": _p(26.97, "MXN/L", "diesel_oct_2026", "oficial", "Retail price; voluntary cap of 27 MXN/L."),
+    "nox_g_km": _p(5.86, "g NOx/km", "icct_2022", "academico", "12 m Euro V bus (HBEFA)."),
+    "pm25_g_km": _p(0.08, "g PM2.5/km", "icct_2022", "academico", "12 m Euro V bus (HBEFA)."),
 
     # --- Red eléctrica y costos ---
     "fe_red_kg_kwh": _p(0.444, "kg CO₂e/kWh", "fe_sen_2024", "oficial",
-                        "SEMARNAT indica usar el factor 2024 para reportes de 2026 (el de 2025 sigue en proceso)."),
+                        "SEMARNAT says to use the 2024 factor for 2026 reports (the 2025 one is still in process)."),
     "tarifa_noche_mxn_kwh": _p(2.86, "MXN/kWh", "icct_2022", "proxy",
-                               "Costo efectivo GDMTH con cargos de capacidad y distribución, carga nocturna: 2.57 MXN/km ÷ 0.9 kWh/km (tarifas 2021)."),
+                               "Effective GDMTH cost with capacity and distribution charges, night charging: 2.57 MXN/km ÷ 0.9 kWh/km (2021 tariffs)."),
     "tarifa_dia_mxn_kwh": _p(3.71, "MXN/kWh", "icct_2022", "proxy",
-                             "Igual que arriba, carga diurna: 3.34 MXN/km ÷ 0.9 kWh/km."),
-    "mant_diesel_mxn_km": _p(3.4, "MXN/km", "icct_2022", "proxy", "Contratos del Metrobús, autobús de 12 m."),
-    "mant_ev_mxn_km": _p(2.4, "MXN/km", "icct_2022", "proxy", "Contratos del Metrobús, autobús de 12 m."),
+                             "Same as above, daytime charging: 3.34 MXN/km ÷ 0.9 kWh/km."),
+    "mant_diesel_mxn_km": _p(3.4, "MXN/km", "icct_2022", "proxy", "Metrobús contracts, 12 m bus."),
+    "mant_ev_mxn_km": _p(2.4, "MXN/km", "icct_2022", "proxy", "Metrobús contracts, 12 m bus."),
 
     # --- Energía solar ---
-    "rendimiento_fv": _p(0.80, "fracción", "pvwatts", "proxy",
-                         "14 % de pérdidas del sistema (PVWatts) más ~6 % por temperatura (estimación)."),
-    "m2_por_kwp": _p(4.5, "m²/kWp", "pvwatts", "proxy", "Módulos de ~450 W y ~2 m² (estimación)."),
+    "rendimiento_fv": _p(0.80, "fraction", "pvwatts", "proxy",
+                         "14% system losses (PVWatts) plus ~6% for temperature (estimate)."),
+    "m2_por_kwp": _p(4.5, "m²/kWp", "pvwatts", "proxy", "~450 W, ~2 m² modules (estimate)."),
     "horas_sol_pico": _p(None, "kWh/m²/día", "open_meteo", "academico",
-                         "Se calcula con la radiación horaria descargada para CU."),
+                         "Calculated from the hourly radiation downloaded for CU."),
 }
 
 

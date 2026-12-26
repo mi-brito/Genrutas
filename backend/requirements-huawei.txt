@@ -1,0 +1,4 @@
+# Dependencias para Huawei Cloud: las mismas de requirements.txt más MindSpore (CPU).
+# MindSpore publica ruedas para Python 3.9 a 3.11 en Linux x86_64 y aarch64 (Kunpeng).
+-r requirements.txt
+mindspore==2.11.0

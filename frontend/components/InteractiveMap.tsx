@@ -48,9 +48,9 @@ const InteractiveMap: React.FC<InteractiveMapProps> = ({ nodes, routes, onAddNod
         onAdd: () => {
           const boton = L.DomUtil.create('a', 'leaflet-bar');
           boton.href = '#';
-          boton.title = 'Centrar mapa en las rutas';
+          boton.title = 'Recenter map on the routes';
           boton.setAttribute('role', 'button');
-          boton.setAttribute('aria-label', 'Centrar mapa en las rutas');
+          boton.setAttribute('aria-label', 'Recenter map on the routes');
           boton.innerHTML = '⌖';
           boton.style.cssText = 'display:flex;align-items:center;justify-content:center;width:34px;height:34px;background:white;color:#1F2937;font-size:22px;line-height:1;text-decoration:none;cursor:pointer;';
           L.DomEvent.disableClickPropagation(boton);
@@ -103,7 +103,7 @@ const InteractiveMap: React.FC<InteractiveMapProps> = ({ nodes, routes, onAddNod
     if (routes.length === 0) {
       nodes.forEach(node => {
         let color = '#22C55E'; // Default for container
-        let popupTitle = `Punto de concentración ${node.id}`;
+        let popupTitle = `Pickup point ${node.id}`;
         let pinHtml;
 
         if (node.type === 'depot') {
@@ -111,7 +111,7 @@ const InteractiveMap: React.FC<InteractiveMapProps> = ({ nodes, routes, onAddNod
           popupTitle = `Base ${node.id}`;
         } else if (node.type === 'charging_station') {
           color = '#38BDF8';
-          popupTitle = `Estación de Carga ${node.id}`;
+          popupTitle = `Charging station ${node.id}`;
         }
         
         if (node.type === 'charging_station') {
@@ -133,7 +133,7 @@ const InteractiveMap: React.FC<InteractiveMapProps> = ({ nodes, routes, onAddNod
             popupAnchor: [0, -32]
         });
         
-        const popupContent = `<b>${popupTitle}</b>` + (node.type === 'container' ? `<br>Demanda: ${node.demand} personas` : '');
+        const popupContent = `<b>${popupTitle}</b>` + (node.type === 'container' ? `<br>Demand: ${node.demand} people` : '');
         const marker = L.marker([node.lat, node.lng], { icon })
           .addTo(mapRef.current)
           .bindPopup(popupContent);
@@ -165,7 +165,7 @@ const InteractiveMap: React.FC<InteractiveMapProps> = ({ nodes, routes, onAddNod
             iconAnchor: [16, 16],
           });
         } else if (node.type === 'charging_station') {
-            popupTitle = 'Estación de Carga';
+            popupTitle = 'Charging station';
             const iconString = ReactDOMServer.renderToString(<PowerIcon style={{ color: '#38BDF8' }} />);
             icon = L.divIcon({
                 className: 'custom-charging-icon',
@@ -174,7 +174,7 @@ const InteractiveMap: React.FC<InteractiveMapProps> = ({ nodes, routes, onAddNod
                 iconAnchor: [16, 16],
             });
         } else { // Container
-          popupTitle = 'Punto de concentración';
+          popupTitle = 'Pickup point';
           const info = containerSequenceInfo.get(node.id);
           const fallbackColor = '#6B7280';
           const iconHtml = `
@@ -189,7 +189,7 @@ const InteractiveMap: React.FC<InteractiveMapProps> = ({ nodes, routes, onAddNod
           });
         }
         
-        const popupContent = `<b>${popupTitle} ${node.id}</b>` + (node.type === 'container' ? `<br>Demanda: ${node.demand} personas` : '');
+        const popupContent = `<b>${popupTitle} ${node.id}</b>` + (node.type === 'container' ? `<br>Demand: ${node.demand} people` : '');
         const marker = L.marker([node.lat, node.lng], { icon })
           .addTo(mapRef.current)
           .bindPopup(popupContent);
@@ -283,18 +283,6 @@ const InteractiveMap: React.FC<InteractiveMapProps> = ({ nodes, routes, onAddNod
       foco.push(...r.trazo);
     });
 
-    // Señal de parada en cada paradero actual del Pumabús (como los marcadores del modo libre).
-    const iconoParada = L.divIcon({
-      className: '',
-      html: `<div style="width:18px;height:18px;border-radius:4px;background:#15803d;color:white;font:bold 11px/18px sans-serif;text-align:center;border:1.5px solid white;box-shadow:0 1px 3px rgba(0,0,0,.45)">P</div>`,
-      iconSize: [18, 18], iconAnchor: [9, 9],
-    });
-    (capaCU.todasParadas ?? []).forEach(p => {
-      const m = L.marker([p.lat, p.lng], { icon: iconoParada, zIndexOffset: -100 }).addTo(mapa)
-        .bindPopup(`<b>Paradero ${p.nombre}</b>${p.rutas ? `<br>${p.rutas}` : ''}`);
-      capaCURef.current.push(m);
-    });
-
     const maximo = Math.max(1, ...capaCU.paraderos.map(p => p.valor));
     capaCU.paraderos.forEach(p => {
       const radio = 4 + 14 * Math.sqrt(p.valor / maximo);
@@ -305,6 +293,14 @@ const InteractiveMap: React.FC<InteractiveMapProps> = ({ nodes, routes, onAddNod
       foco.push([p.lat, p.lng]);
     });
 
+    // Paraderos actuales del Pumabús: punto oscuro y pequeño encima de los círculos de demanda,
+    // visible sin taparlos.
+    (capaCU.todasParadas ?? []).forEach(p => {
+      const m = L.circleMarker([p.lat, p.lng], { radius: 3.5, color: '#ffffff', weight: 1.2, fillColor: '#14532d', fillOpacity: 1 })
+        .addTo(mapa).bindPopup(`<b>Stop: ${p.nombre}</b>${p.rutas ? `<br>${p.rutas}` : ''}`);
+      capaCURef.current.push(m);
+    });
+
     if (capaCU.base) {
       const icono = L.divIcon({
         className: '',
@@ -312,7 +308,7 @@ const InteractiveMap: React.FC<InteractiveMapProps> = ({ nodes, routes, onAddNod
         iconSize: [30, 30], iconAnchor: [15, 15],
       });
       const marcador = L.marker([capaCU.base.lat, capaCU.base.lng], { icon: icono }).addTo(mapa)
-        .bindPopup(`<b>Base ${capaCU.base.nombre}</b><br>Cargador de 150 kW`);
+        .bindPopup(`<b>Base: ${capaCU.base.nombre}</b><br>150 kW charger`);
       capaCURef.current.push(marcador);
       puntos.push([capaCU.base.lat, capaCU.base.lng]);
       foco.push([capaCU.base.lat, capaCU.base.lng]);

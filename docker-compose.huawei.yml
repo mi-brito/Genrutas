@@ -1,0 +1,16 @@
+# GenRutas en un servidor de Huawei Cloud (ECS): docker compose -f docker-compose.huawei.yml up -d --build
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.huawei
+    environment:
+      - GENRUTAS_MOTOR=${GENRUTAS_MOTOR:-ensamble}
+    restart: unless-stopped
+  frontend:
+    build: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
