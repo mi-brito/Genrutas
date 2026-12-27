@@ -10,28 +10,28 @@ const AlgorithmInsights: React.FC<AlgorithmInsightsProps> = ({ graficas }) => {
 
   return (
     <div className="space-y-6 p-4 bg-gray-50 rounded-lg border animate-fade-in">
-      <h3 className="text-lg font-semibold text-text-main border-b pb-2">Cómo Funciona el Algoritmo</h3>
+      <h3 className="text-lg font-semibold text-text-main border-b pb-2">How the Algorithm Works</h3>
       
       {!hasValidGraphs ? (
         <div className="p-4 bg-yellow-100 text-yellow-800 rounded-md border border-yellow-300">
-          <p><span className="font-bold">Error de Visualización:</span> Las gráficas de detalles del algoritmo no están disponibles en la respuesta de la API. Por favor, verifique el servicio de backend.</p>
+          <p><span className="font-bold">Display error:</span> The algorithm charts are not available in the API response. Please check the backend service.</p>
         </div>
       ) : (
         <>
           <div className="insight-item">
-            <h4 className="font-semibold mb-2 text-text-light">Progreso de la Optimización</h4>
+            <h4 className="font-semibold mb-2 text-text-light">Optimization Progress</h4>
             <p className="text-xs text-gray-500 mb-2">
-              Este gráfico muestra cómo el algoritmo mejoró sus soluciones a lo largo de 100 generaciones. La 'Mejor' solución (línea azul) mejora progresivamente, demostrando convergencia.
+              This chart shows how the algorithm improved its solutions over 100 generations. The 'Best' solution (blue line) improves steadily, showing convergence.
             </p>
-            <img src={graficas.progreso_optimizacion} alt="Gráfico de Progreso de Optimización" className="w-full rounded-md border shadow-sm" />
+            <img src={graficas.progreso_optimizacion} alt="Optimization progress chart" className="w-full rounded-md border shadow-sm" />
           </div>
 
           <div className="insight-item">
-            <h4 className="font-semibold mb-2 text-text-light">Espacio de Soluciones Finales</h4>
+            <h4 className="font-semibold mb-2 text-text-light">Final Solution Space</h4>
             <p className="text-xs text-gray-500 mb-2">
-              Esto muestra todas las soluciones finales consideradas. La que está resaltada en rojo es la mejor solución global encontrada, que se selecciona automáticamente en el gráfico interactivo de arriba.
+              This shows all final solutions considered. The Pareto front is highlighted; its first solution is selected automatically in the interactive chart above.
             </p>
-            <img src={graficas.soluciones_finales} alt="Gráfico del Espacio de Soluciones Finales" className="w-full rounded-md border shadow-sm" />
+            <img src={graficas.soluciones_finales} alt="Final solution space chart" className="w-full rounded-md border shadow-sm" />
           </div>
         </>
       )}

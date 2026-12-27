@@ -161,7 +161,7 @@ def _fecha(texto):
     try:
         return date.fromisoformat(texto)
     except (TypeError, ValueError):
-        raise HTTPException(status_code=400, detail="Fecha inválida; usa AAAA-MM-DD.")
+        raise HTTPException(status_code=400, detail="Invalid date; use YYYY-MM-DD.")
 
 
 @app.get("/cu/escenario")
@@ -189,7 +189,7 @@ def cu_dia(fecha: str, kwp_solar: float = 0.0, flota: int = 0):
     """Operación de todo el día: actual vs. GenRutas, con energía y carga solar."""
     import operacion_cu
     if flota < 0 or flota > 500:
-        raise HTTPException(status_code=400, detail="La flota debe estar entre 1 y 500 autobuses.")
+        raise HTTPException(status_code=400, detail="The fleet must be between 1 and 500 buses.")
     return operacion_cu.plan_dia(_fecha(fecha), kwp_solar=kwp_solar, flota=flota or None)
 
 
@@ -199,9 +199,9 @@ def cu_disenar(fecha: str, hora: int, base: str = "Metro Universidad", oleada_mi
     """Rutas nuevas con el NSGA-II para una base y hora, comparadas con las rutas actuales."""
     import optimizacion_cu
     if not 6 <= hora <= 21:
-        raise HTTPException(status_code=400, detail="El Pumabús opera de 6 a 22 h.")
+        raise HTTPException(status_code=400, detail="The Pumabús operates from 6 to 22 h.")
     if oleada_min not in (5, 10, 15, 20, 30):
-        raise HTTPException(status_code=400, detail="La oleada debe ser de 5, 10, 15, 20 o 30 minutos.")
+        raise HTTPException(status_code=400, detail="Departure interval must be 5, 10, 15, 20 or 30 minutes.")
     try:
         # max_paradas = 0: todos los paraderos actuales de las rutas de la base
         return optimizacion_cu.disenar(_fecha(fecha), hora, base, oleada_min, fraccion_solar,
@@ -231,7 +231,7 @@ def optimizar(request_data: OptimizeRequest):
             depositos = [request_data.nodes[0]]
             contenedores = [n for n in request_data.nodes[1:] if n.type != 'charging_station']
         if not contenedores:
-            raise HTTPException(status_code=400, detail="Se necesita al menos un contenedor.")
+            raise HTTPException(status_code=400, detail="At least one pickup point is required.")
         nodos = [depositos[0]] + contenedores
         estaciones = [n for n in request_data.nodes if n.type == 'charging_station']
         todos_nodos = nodos + estaciones  # mismo orden que las matrices
@@ -279,9 +279,10 @@ def optimizar(request_data: OptimizeRequest):
 
         # 5. Gráficas
         fig1, ax1 = plt.subplots()
-        ax1.plot([h['mejor'] for h in historial_fitness], label='Mejor solución', color='blue')
-        ax1.plot([h['promedio'] for h in historial_fitness], label='Promedio', color='green', linestyle='--')
-        ax1.set_title('Progreso de la optimización')
+        ax1.plot([h['mejor'] for h in historial_fitness], label='Best solution', color='blue')
+        ax1.plot([h['promedio'] for h in historial_fitness], label='Average', color='green', linestyle='--')
+        ax1.set_title('Optimization progress')
+        ax1.set_xlabel('Generation')
         ax1.legend()
         ax1.grid(True)
         progreso_base64 = generar_grafica_base64(fig1)
@@ -341,8 +342,8 @@ def optimizar(request_data: OptimizeRequest):
         factibles = [s for s in soluciones if s["factible"]]
         aviso = None
         if not factibles:
-            aviso = ("Ninguna solución respeta capacidad, horario y batería a la vez; "
-                     "se muestran las mejores encontradas. Agrega vehículos, batería o estaciones de carga.")
+            aviso = ("No solution meets capacity, schedule and battery at the same time; "
+                     "showing the best ones found. Add vehicles, battery or charging stations.")
             factibles = soluciones
         frente = frente_no_dominado(factibles)[:8]
         for i, s in enumerate(frente):
@@ -352,12 +353,12 @@ def optimizar(request_data: OptimizeRequest):
         # Gráfica del frente: distancia contra tiempo de la jornada
         fig2, ax2 = plt.subplots()
         ax2.scatter([s["distancia"] / 1000 for s in factibles], [s["tiempo"] / 60 for s in factibles],
-                    alpha=0.3, color='gray', label='Población final')
+                    alpha=0.3, color='gray', label='Final population')
         ax2.scatter([s["distancia"] / 1000 for s in frente], [s["tiempo"] / 60 for s in frente],
-                    color='blue', label='Frente de Pareto')
-        ax2.set_title('Frente de Pareto')
-        ax2.set_xlabel('Distancia total (km)')
-        ax2.set_ylabel('Duración de la ruta más larga (min)')
+                    color='blue', label='Pareto front')
+        ax2.set_title('Pareto front')
+        ax2.set_xlabel('Total distance (km)')
+        ax2.set_ylabel('Longest route duration (min)')
         ax2.legend()
         ax2.grid(True)
         pareto_base64 = generar_grafica_base64(fig2)

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Node } from '../types';
 import { TrashIcon } from './icons';
+import NumberInput from './NumberInput';
 import { NodeTypeToAdd } from '../App';
 
 interface ControlPanelProps {
@@ -52,51 +53,51 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
 
   const getGuidanceMessage = () => {
     if (!hasDepot) {
-      return "¡Bienvenido! Comienza haciendo clic en el mapa para ubicar tu Base (Campus) para los vehículos.";
+      return "Welcome! Start by clicking on the map to place the vehicle Base (depot).";
     }
     if (nodes.length === 1) {
-      return "¡Excelente! Ahora añade los Puntos de Concentración de pasajeros o Estaciones de Carga en el mapa.";
+      return "Great! Now add passenger pickup points or charging stations on the map.";
     }
-    return "Puedes ajustar la demanda (personas) para cada punto. Cuando estés listo, haz clic en 'Optimizar Rutas'.";
+    return "You can adjust the demand (people) at each point. When you are ready, click 'Optimize Routes'.";
   };
 
 
   return (
     <div className="flex flex-col h-full">
-      <h2 className="text-xl font-bold text-text-main mb-4 border-b pb-2">Configuración de Optimización</h2>
+      <h2 className="text-xl font-bold text-text-main mb-4 border-b pb-2">Optimization Settings</h2>
       
       <div className="mb-6 space-y-4">
         <div className="grid grid-cols-2 gap-4">
             <div>
               <label htmlFor="vehicles" className="block text-sm font-medium text-text-light mb-1">
-                # de Unidades
+                Number of buses
               </label>
-              <input
-                type="number"
+              <NumberInput
                 id="vehicles"
-                min="1"
+                min={1}
+                integer
                 value={numberOfVehicles}
-                onChange={(e) => setNumberOfVehicles(Math.max(1, parseInt(e.target.value, 10) || 1))}
+                onValueChange={setNumberOfVehicles}
                 className="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
               />
             </div>
             <div>
               <label htmlFor="capacity" className="block text-sm font-medium text-text-light mb-1">
-                Capacidad (pasajeros)
+                Capacity (passengers)
               </label>
-              <input
-                type="number"
+              <NumberInput
                 id="capacity"
-                min="1"
+                min={1}
+                integer
                 value={vehicleCapacity}
-                onChange={(e) => setVehicleCapacity(Math.max(1, parseInt(e.target.value, 10) || 1))}
+                onValueChange={setVehicleCapacity}
                 className="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
               />
             </div>
         </div>
         <div>
            <label className="block text-sm font-medium text-text-light mb-1">
-            Ventana Operativa
+            Operating window
           </label>
           <div className="flex items-center space-x-2">
             <select value={timeWindow[0]} onChange={e => handleTimeChange(0, e.target.value)} className="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm appearance-none">
@@ -111,7 +112,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label htmlFor="startTime" className="block text-sm font-medium text-text-light mb-1">
-                Hora de Inicio
+                Start time
               </label>
               <select id="startTime" value={startTime} onChange={e => setStartTime(e.target.value)} className="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm appearance-none">
                 {timeOptions.map(time => <option key={`start-time-${time}`} value={time}>{time}</option>)}
@@ -119,14 +120,14 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
             </div>
              <div>
               <label htmlFor="serviceTime" className="block text-sm font-medium text-text-light mb-1">
-                T. Servicio (min)
+                Stop time (min)
               </label>
-              <input
-                type="number"
+              <NumberInput
                 id="serviceTime"
-                min="0"
+                min={0}
+                integer
                 value={serviceTime}
-                onChange={(e) => setServiceTime(Math.max(0, parseInt(e.target.value, 10) || 0))}
+                onValueChange={setServiceTime}
                 className="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
               />
             </div>
@@ -134,21 +135,21 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-3 bg-gray-50 rounded-md border">
             <div>
                 <label htmlFor="vehicleAutonomy" className="block text-sm font-medium text-text-light mb-1">
-                    Autonomía (kWh)
+                    Battery (kWh)
                 </label>
-                <input
-                    type="number" id="vehicleAutonomy" min="1" step="1" value={vehicleAutonomy}
-                    onChange={(e) => setVehicleAutonomy(Math.max(1, parseFloat(e.target.value)) || 1)}
+                <NumberInput
+                    id="vehicleAutonomy" min={1} step="1" value={vehicleAutonomy}
+                    onValueChange={setVehicleAutonomy}
                     className="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
                 />
             </div>
             <div>
                 <label htmlFor="vehicleConsumption" className="block text-sm font-medium text-text-light mb-1">
-                    Consumo (kWh/km)
+                    Consumption (kWh/km)
                 </label>
-                <input
-                    type="number" id="vehicleConsumption" min="0.1" step="0.1" value={vehicleConsumption}
-                    onChange={(e) => setVehicleConsumption(Math.max(0.1, parseFloat(e.target.value)) || 0.1)}
+                <NumberInput
+                    id="vehicleConsumption" min={0.1} step="0.1" value={vehicleConsumption}
+                    onValueChange={setVehicleConsumption}
                     className="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
                 />
             </div>
@@ -156,27 +157,27 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
       </div>
 
       <div className="flex-grow overflow-y-auto mb-4">
-        <h3 className="text-lg font-semibold text-text-main mb-2">Ubicaciones</h3>
+        <h3 className="text-lg font-semibold text-text-main mb-2">Locations</h3>
         <p className="text-sm text-text-light mb-4 bg-green-50 p-3 rounded-md border border-green-200">
             {getGuidanceMessage()}
         </p>
 
         <div className="mb-4">
-            <label className="block text-sm font-medium text-text-light mb-2">Tipo de punto a añadir:</label>
+            <label className="block text-sm font-medium text-text-light mb-2">Type of point to add:</label>
             <div className="flex rounded-md shadow-sm">
                 <button
                     type="button"
                     onClick={() => setNodeTypeToAdd('container')}
                     className={`relative inline-flex items-center px-4 py-2 rounded-l-md border text-sm font-medium focus:z-10 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary ${nodeTypeToAdd === 'container' ? 'bg-primary text-white border-primary' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'}`}
                 >
-                    Punto de concentración
+                    Pickup point
                 </button>
                 <button
                     type="button"
                     onClick={() => setNodeTypeToAdd('charging_station')}
                     className={`-ml-px relative inline-flex items-center px-4 py-2 rounded-r-md border text-sm font-medium focus:z-10 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary ${nodeTypeToAdd === 'charging_station' ? 'bg-primary text-white border-primary' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'}`}
                 >
-                    Estación de Carga
+                    Charging station
                 </button>
             </div>
         </div>
@@ -186,17 +187,18 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
           {nodes.map((node) => (
             <div key={node.id} className="flex items-center justify-between p-2 rounded-md bg-gray-50 border">
               <span className={`font-semibold ${node.type === 'depot' ? 'text-primary' : (node.type === 'charging_station' ? 'text-accent' : 'text-secondary')}`}>
-                {node.type === 'depot' ? `Base ${node.id}` : (node.type === 'container' ? `Punto ${node.id}`: `Cargador ${node.id}`)}
+                {node.type === 'depot' ? `Base ${node.id}` : (node.type === 'container' ? `Point ${node.id}`: `Charger ${node.id}`)}
               </span>
               <div className="flex items-center">
                 {node.type === 'container' && (
                    <>
-                      <label htmlFor={`demand-${node.id}`} className="text-sm mr-2">Demanda (personas):</label>
-                      <input
-                          type="number"
+                      <label htmlFor={`demand-${node.id}`} className="text-sm mr-2">Demand (people):</label>
+                      <NumberInput
                           id={`demand-${node.id}`}
+                          min={0}
+                          integer
                           value={node.demand}
-                          onChange={(e) => onUpdateDemand(node.id, Math.max(0, parseInt(e.target.value, 10)))}
+                          onValueChange={(v) => onUpdateDemand(node.id, v)}
                           className="w-20 px-2 py-1 bg-white border border-gray-300 rounded-md shadow-sm sm:text-sm focus:outline-none focus:ring-primary focus:border-primary"
                       />
                    </>
@@ -205,7 +207,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
                      <button 
                         onClick={() => onDeleteNode(node.id)} 
                         className="ml-3 text-red-500 hover:text-red-700 transition-colors"
-                        aria-label={`Borrar punto ${node.id}`}
+                        aria-label={`Delete point ${node.id}`}
                       >
                         <TrashIcon className="h-5 w-5" />
                       </button>
@@ -213,7 +215,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
               </div>
             </div>
           ))}
-          {nodes.length === 0 && <p className="text-center text-gray-400">Esperando ubicación de la Base...</p>}
+          {nodes.length === 0 && <p className="text-center text-gray-400">Waiting for the Base location...</p>}
         </div>
       </div>
       
@@ -224,13 +226,13 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
                 disabled={nodes.length === 0}
                 className="w-full py-2 px-4 border border-secondary text-secondary rounded-md shadow-sm text-sm font-medium hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-secondary disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
-                Guardar Escenario
+                Save Scenario
             </button>
             <button
                 onClick={onLoadScenarioClick}
                 className="w-full py-2 px-4 border border-secondary text-secondary rounded-md shadow-sm text-sm font-medium hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-secondary disabled:opacity-50 transition-colors"
             >
-                Cargar Escenario
+                Load Scenario
             </button>
         </div>
         <button
@@ -238,7 +240,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
           disabled={nodes.length < 2}
           className="w-full py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
         >
-          Optimizar Rutas
+          Optimize Routes
         </button>
       </div>
     </div>

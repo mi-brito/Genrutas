@@ -113,12 +113,9 @@ const adaptarRespuesta = async (
 
   const avisos: string[] = [];
   if (data.aviso) avisos.push(data.aviso);
-  if (data.fuenteMatriz === 'haversine') {
-    avisos.push('Distancias estimadas en línea recta con factor urbano (sin Mapbox).');
-  }
   const recargas = data.paretoFront[0]?.routes.reduce((suma, r) => suma + (r.recargas ?? 0), 0) ?? 0;
   if (recargas > 0) {
-    avisos.push(`La solución A incluye ${recargas} recarga(s) en ruta con batería de ${vehicleAutonomy} kWh.`);
+    avisos.push(`Solution A includes ${recargas} en-route recharge(s) with a ${vehicleAutonomy} kWh battery.`);
   }
 
   return {

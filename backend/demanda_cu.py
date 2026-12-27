@@ -156,7 +156,10 @@ def caracteristicas(d, clima=None):
 class ModeloDemanda:
     """Gradient boosting sobre la afluencia diaria de Metro Universidad + Copilco."""
 
-    def __init__(self):
+    def __init__(self, motor=None):
+        # Motor del pronóstico: "sklearn" (gradient boosting), "mindspore" (red neuronal de
+        # Huawei MindSpore) o "ensamble" (promedio de ambos). Se elige con GENRUTAS_MOTOR.
+        self.motor = (motor or os.getenv("GENRUTAS_MOTOR", "sklearn")).lower()
         self.modelo = None
         self.metricas = None
         self.escala_pumabus = None  # pasajeros Pumabús por unidad de afluencia de Metro
@@ -167,7 +170,7 @@ class ModeloDemanda:
 
         metro = cargar_metro()
         if len(metro) < 200:
-            raise RuntimeError("Faltan datos del Metro: corre backend/datos/descargar_datos_cu.py")
+            raise RuntimeError("Missing Metro data: run backend/datos/descargar_datos_cu.py")
         clima = cargar_clima()
         fechas = sorted(d for d in metro if d >= inicio_entrenamiento and metro[d] > 0)
         self.desde, self.hasta = fechas[0], fechas[-1]
@@ -180,7 +183,7 @@ class ModeloDemanda:
         prueba = ~entrenamiento
         parametros = dict(max_iter=400, learning_rate=0.05, max_leaf_nodes=31,
                           categorical_features=[1], random_state=0)
-        validacion = HistGradientBoostingRegressor(**parametros).fit(X[entrenamiento], y[entrenamiento])
+        validacion = self._regresor(parametros).fit(X[entrenamiento], y[entrenamiento])
         pred = validacion.predict(X[prueba])
         reales = y[prueba]
 
@@ -201,13 +204,14 @@ class ModeloDemanda:
             "variables": COLUMNAS[:X.shape[1]],
             "prueba_desde": fechas_prueba[0].isoformat(), "prueba_hasta": fechas_prueba[-1].isoformat(),
             "dias_entrenamiento": int(entrenamiento.sum()), "dias_prueba": int(prueba.sum()),
+            "motor": self.motor,
             "modelo": errores(pred),
             "referencia_semana_anterior": errores(semana_anterior),
             "referencia_promedio_dia_semana": errores(por_dia),
         }
 
         # Modelo final con todos los datos.
-        self.modelo = HistGradientBoostingRegressor(**parametros).fit(X, y)
+        self.modelo = self._regresor(parametros).fit(X, y)
 
         # Calibración: el año 2024 debe sumar los usuarios anuales del Pumabús.
         dias_2024 = [date(2024, 1, 1) + timedelta(days=k) for k in range(366)]
@@ -217,6 +221,19 @@ class ModeloDemanda:
                 np.array([caracteristicas(d, clima) for d in dias_2024], dtype=float))))
         self.escala_pumabus = USUARIOS_PUMABUS_2024 / actividad_2024
         return self.metricas
+
+    def _regresor(self, parametros):
+        from sklearn.ensemble import HistGradientBoostingRegressor
+        gradient_boosting = HistGradientBoostingRegressor(**parametros)
+        if self.motor in ("mindspore", "ensamble"):
+            import demanda_mindspore
+            if demanda_mindspore.DISPONIBLE:
+                red = demanda_mindspore.RegresorMindSpore()
+                if self.motor == "mindspore":
+                    return red
+                return demanda_mindspore.RegresorPromedio(gradient_boosting, red)
+            self.motor = "sklearn"  # sin MindSpore instalado se usa gradient boosting
+        return gradient_boosting
 
     def afluencia_metro(self, d):
         if self.modelo is None:

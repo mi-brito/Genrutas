@@ -43,7 +43,7 @@ def distancia_m(a, b):
 def cargar_osm():
     ruta = os.path.join(CARPETA, "osm_cu.json")
     if not os.path.exists(ruta):
-        raise RuntimeError("Falta osm_cu.json: corre backend/datos/descargar_datos_cu.py")
+        raise RuntimeError("Missing osm_cu.json: run backend/datos/descargar_datos_cu.py")
     with open(ruta, encoding="utf-8") as archivo:
         return json.load(archivo)["elements"]
 
@@ -93,7 +93,7 @@ def rutas_actuales():
         for miembro in rel.get("members", []):
             rol = miembro.get("role", "")
             if miembro["type"] == "node" and rol.startswith("stop") and "lat" in miembro:
-                nombre = nodos.get(miembro["ref"], {}).get("tags", {}).get("name") or "Parada sin nombre"
+                nombre = nodos.get(miembro["ref"], {}).get("tags", {}).get("name") or "Unnamed stop"
                 paradas.append({"osm_id": miembro["ref"], "nombre": nombre,
                                 "lat": miembro["lat"], "lng": miembro["lon"]})
             elif miembro["type"] == "way" and rol == "" and miembro.get("geometry"):

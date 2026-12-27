@@ -36,12 +36,12 @@ const SmartAssistant: React.FC<SmartAssistantProps> = ({ solution, onClose }) =>
         try {
             const ai = new GoogleGenAI({ apiKey: process.env.API_KEY as string });
             
-            const prompt = `Eres un analista de logística experto en transporte eléctrico. Tu tarea es analizar la solución de enrutamiento de vehículos proporcionada y responder la pregunta del usuario. Sé conciso, útil y usa un tono amigable. Basa tu respuesta estrictamente en los datos proporcionados.
+            const prompt = `You are a logistics analyst specialized in electric transport. Your task is to analyze the vehicle routing solution provided and answer the user's question. Be concise, helpful and friendly. Base your answer strictly on the data provided. Answer in the language of the question.
 
-            Aquí están los datos de la solución de optimización en formato JSON:
+            Here is the optimization solution data in JSON format:
             ${JSON.stringify(solution, null, 2)}
 
-            Aquí está la pregunta del usuario:
+            Here is the user's question:
             "${input}"`;
 
             const response = await ai.models.generateContent({
@@ -53,8 +53,8 @@ const SmartAssistant: React.FC<SmartAssistantProps> = ({ solution, onClose }) =>
             setHistory(prev => [...prev, aiMessage]);
 
         } catch (error) {
-            console.error("La llamada a la API de Gemini falló:", error);
-            const errorMessage: ChatMessage = { sender: 'ai', text: "Lo siento, no pude conectarme al servicio de IA. Por favor, revisa tu clave de API y tu conexión de red." };
+            console.error("The Gemini API call failed:", error);
+            const errorMessage: ChatMessage = { sender: 'ai', text: "Sorry, I could not connect to the AI service. Please check your API key and network connection." };
             setHistory(prev => [...prev, errorMessage]);
         } finally {
             setIsLoading(false);
@@ -65,12 +65,12 @@ const SmartAssistant: React.FC<SmartAssistantProps> = ({ solution, onClose }) =>
         <div className="mt-4 p-4 border border-sky-200 bg-sky-50 rounded-lg animate-fade-in">
             <div className="flex items-center mb-3">
                 <SparklesIcon className="h-6 w-6 text-accent mr-2"/>
-                <h4 className="font-semibold text-lg text-text-main">Asistente Inteligente</h4>
+                <h4 className="font-semibold text-lg text-text-main">Smart Assistant</h4>
             </div>
             <div ref={chatContainerRef} className="h-48 overflow-y-auto bg-white border rounded-md p-3 space-y-3 mb-3">
                 {history.length === 0 && (
                     <div className="text-center text-sm text-gray-400 h-full flex items-center justify-center">
-                        Haz una pregunta sobre la solución, ej., "¿Qué vehículo viaja más lejos?"
+                        Ask a question about the solution, e.g., "Which vehicle travels the farthest?"
                     </div>
                 )}
                 {history.map((msg, index) => (
@@ -98,7 +98,7 @@ const SmartAssistant: React.FC<SmartAssistantProps> = ({ solution, onClose }) =>
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     onKeyPress={(e) => e.key === 'Enter' && handleSend()}
-                    placeholder="Haz una pregunta..."
+                    placeholder="Ask a question..."
                     className="flex-grow block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
                     disabled={isLoading}
                 />
@@ -107,7 +107,7 @@ const SmartAssistant: React.FC<SmartAssistantProps> = ({ solution, onClose }) =>
                     disabled={isLoading || !input.trim()}
                     className="py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
                 >
-                    Enviar
+                    Send
                 </button>
             </div>
         </div>
