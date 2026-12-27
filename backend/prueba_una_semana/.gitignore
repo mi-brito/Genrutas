@@ -1,0 +1,5 @@
+datos/
+estaciones.csv
+resultados_*.csv
+preds_*.npy
+rank_0/
